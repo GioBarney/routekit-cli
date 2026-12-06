@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RouteKit Dashboard</title>
+  <style>
+    /* TODO: Style the dashboard (dark or clean light theme, mobile-friendly cards) */
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; }
+    nav { display: flex; gap: 8px; margin-bottom: 16px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+  </style>
+</head>
+<body>
+  <h1>RouteKit — Vending Route Manager</h1>
+
+  <!-- 3-Screen Navigation -->
+  <nav>
+    <button onclick="showTab('inventory')">Inventory</button>
+    <button onclick="showTab('machines')">Machines</button>
+    <button onclick="showTab('pullsheet')">Pull-Sheet</button>
+  </nav>
+
+  <!-- SCREEN 1: Warehouse Inventory -->
+  <section id="inventory" class="tab active">
+    <h2>Warehouse Inventory</h2>
+    <!-- TODO: Add product form + product table/cards + Receive Stock button -->
+    <div id="inventory-list">Loading inventory...</div>
+  </section>
+
+  <!-- SCREEN 2: Vending Machines -->
+  <section id="machines" class="tab">
+    <h2>Machines &amp; Slots</h2>
+    <!-- TODO: Machine cards (Snack/Drink badge, priority score, slot fill bars, quick qty update) -->
+    <div id="machines-list">Loading machines...</div>
+  </section>
+
+  <!-- SCREEN 3: Truck Pull-Sheet -->
+  <section id="pullsheet" class="tab">
+    <h2>Truck Pull-Sheet</h2>
+    <button onclick="window.print()">Print Pull-Sheet</button>
+    <!-- TODO: Table showing Product, Needed, Packable (Cases + Singles), Shortage badge -->
+    <div id="pullsheet-list">Loading pull-sheet...</div>
+  </section>
+
+  <script>
+    // ================= HOW THIS PAGE WORKS =================
+    // The page has no data of its own. Each tab asks the C++ server for JSON
+    // with fetch(), then builds HTML from it. The C++ side does ALL the business
+    // logic (cases/singles, low stock, pull-sheet math) - JS only displays it.
+
+    // Tab switcher: hide every section, show the clicked one, load its data.
+    function showTab(id) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'inventory') loadInventory();
+      if (id === 'machines') loadMachines();
+      if (id === 'pullsheet') loadPullSheet();
+    }
+
+    // api(): ONE function for every server call (DRY).
+    //  - 'async/await' = wait for the network without freezing the page.
+    //  - If the server answered with an error status, throw its {error} message
+    //    so the caller can show it. Example:
+    //      const items = await api('/api/inventory');
+    //      await api('/api/inventory/3/receive', 'POST', { amount: 24 });
+    async function api(path, method = 'GET', body = null) {
+      const options = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) options.body = JSON.stringify(body);
+      const res = await fetch(path, options);
+      // .catch: if the server sent plain text (e.g. a mistyped route -> 404 page),
+      // res.json() would throw a confusing SyntaxError. Use an empty object instead.
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    // esc(): make text SAFE before putting it inside HTML.
+    // WHY: if someone names a product  <img src=x onerror=alert(1)>  and you insert
+    // it raw with innerHTML, the browser RUNS it (an "XSS" attack). esc() turns
+    // < > & " ' into harmless text. Rule: every value from data goes through esc().
+    function esc(text) {
+      return String(text).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    }
+
+    // TODO 1: Inventory tab
+    //   PSEUDOCODE:
+    //   1. Call await api('/api/inventory') to fetch the list of products.
+    //   2. Turn each product into an HTML card/row (pass text like name & category
+    //      through esc()!). Highlight it if isLowStock is true, and show cases + singles
+    //      plus a quick "Receive Stock" button.
+    //   3. Build the full HTML string first, then assign box.innerHTML once.
+    //   TOOLBOX: items.map(p => `...`).join('') turns an array into one HTML string.
+    async function loadInventory() {
+      const box = document.getElementById('inventory-list');
+      try {
+        // your code here
+      } catch (err) {
+        box.textContent = 'Error: ' + err.message;  // textContent never runs HTML
+      }
+    }
+
+    // TODO 2: Machines tab
+    //   PSEUDOCODE:
+    //   1. Fetch '/api/machines' with await api(...) inside try/catch.
+    //   2. Render one card per machine: location, Snack/Drink badge, priority score,
+    //      and each slot with a fill bar (percent = currentQty / capacity * 100)
+    //      plus a quick way to update currentQty via POST /api/machines/:id/slot.
+    async function loadMachines() {
+      // your code here
+    }
+
+    // TODO 3: Pull-sheet tab
+    //   PSEUDOCODE:
+    //   1. Fetch '/api/pullsheet' with await api(...) inside try/catch.
+    //   2. Render a table: Product, Needed, Packable (cases + singles), Shortage.
+    //      Give rows with shortage > 0 a red "SHORT" badge.
+    async function loadPullSheet() {
+      // your code here
+    }
+
+    loadInventory();   // first tab loads when the page opens
+  </script>
+</body>
+</html>
