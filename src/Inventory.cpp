@@ -30,8 +30,13 @@ int Inventory::indexOf(int id) const
 // ---------------------------------------------------------------------------
 void Inventory::resize()
 {
+    
     // 1. Get new capacity by doubling the current capacity
     int newCapacity = capacity * 2;
+    if(capacity <= 0)
+    {
+        newCapacity = 4;
+    }
     // 2. make a new dynamic array of products with the new capacity
     Product* newProduct = new Product[newCapacity];
     // 3. copy all the products from the old array to the new array
@@ -98,7 +103,7 @@ Inventory::Inventory(const Inventory& other)
 // ---------------------------------------------------------------------------
 Inventory& Inventory::operator=(const Inventory& other)
 {
-    // PSEUDOCODE:
+
     // 1. Self-assignment guard: if 'this' is the same address as 'other', return *this.
     if (this == &other)
     {
@@ -130,6 +135,9 @@ Inventory::Inventory(Inventory&& other) noexcept
     // PSEUDOCODE:
     // 1. Reset 'other' to an empty state (pointer to nullptr, count and capacity to 0)
     //    so when 'other' is destroyed, its destructor does NOT delete the array we stole.
+    other.items = nullptr;
+    other.count = 0;
+    other.capacity = 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -139,12 +147,24 @@ Inventory& Inventory::operator=(Inventory&& other) noexcept
 {
     // PSEUDOCODE:
     // 1. Self-assignment guard: if 'this' is the same address as 'other', return *this.
+    if (this == &other)
+    {
+        return *this;
+    }
     // 2. Free our current 'items' array (safe to free first here because nothing below
     //    allocates memory or can throw).
+    delete[] items;
     // 3. Copy other's pointer and numbers (items, count, capacity, nextId) into *this.
+    items = other.items;
+    count = other.count;
+    capacity = other.capacity;
+    nextId = other.nextId;
+
     // 4. Reset 'other' to empty (items = nullptr, count = 0, capacity = 0).
+    other.items = nullptr;
+    other.count = 0;
+    other.capacity = 0;
     // 5. Return *this.
-    (void)other;
     return *this;
 }
 
@@ -158,6 +178,10 @@ int Inventory::addProduct(Product p)
     //    - If p's ID is 0 (brand-new product), assign it 'nextId'.
     //    - Otherwise (loaded from file), check if that ID already exists using indexOf;
     //      if it's already taken, reject it by returning -1.
+    if(p.getId() == 0)
+    {
+        
+    }
     // 2. Keep 'nextId' ahead of all used IDs: if p's ID is >= nextId, bump nextId
     //    to p's ID + 1. (Prevents future ID collisions after loading IDs like 1, 2, 7.)
     // 3. If the array is full (count == capacity), call resize() first.
