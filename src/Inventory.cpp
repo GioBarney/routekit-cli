@@ -180,15 +180,34 @@ int Inventory::addProduct(Product p)
     //      if it's already taken, reject it by returning -1.
     if(p.getId() == 0)
     {
-        
+        p.setId(nextId);
+    }
+    else
+    {
+        int pIndex = indexOf(p.getId());
+        if(pIndex != -1)
+        {
+            return -1;
+        }
     }
     // 2. Keep 'nextId' ahead of all used IDs: if p's ID is >= nextId, bump nextId
     //    to p's ID + 1. (Prevents future ID collisions after loading IDs like 1, 2, 7.)
+    if(p.getId() >= nextId)
+    {
+        nextId = p.getId() + 1;
+    }
     // 3. If the array is full (count == capacity), call resize() first.
+    if(count == capacity)
+    {
+        resize();
+    }
     // 4. Move 'p' into the next open slot in 'items' and increment 'count'.
+    int newId = p.getId(); 
+    items[count] = std::move(p);
+    count++;
+    
     // 5. Return the ID of the product you just added.
-    (void)p;
-    return -1;
+    return newId;
 }
 
 // ---------------------------------------------------------------------------
@@ -196,11 +215,17 @@ int Inventory::addProduct(Product p)
 // ---------------------------------------------------------------------------
 Product* Inventory::findById(int id)
 {
-    // PSEUDOCODE:
     // 1. Call indexOf(id).
+    int index = indexOf(id);
     // 2. If not found (-1), return nullptr; otherwise return the address of items[index].
-    (void)id;
-    return nullptr;
+    if (index == -1)
+    {
+        return nullptr;
+    }
+    else
+    {
+        return &items[index];
+    }
 }
 
 const Product* Inventory::findById(int id) const
