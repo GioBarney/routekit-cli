@@ -231,8 +231,17 @@ Product* Inventory::findById(int id)
 const Product* Inventory::findById(int id) const
 {
     // PSEUDOCODE: Same logic as the non-const findById above.
-    (void)id;
-    return nullptr;
+    // 1. Call indexOf(id).
+    int index = indexOf(id);
+    // 2. If not found (-1), return nullptr; otherwise return the address of items[index].
+    if (index == -1)
+    {
+        return nullptr;
+    }
+    else
+    {
+        return &items[index];
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -242,25 +251,49 @@ bool Inventory::receiveStock(int id, int amount)
 {
     // PSEUDOCODE:
     // 1. Reject if amount is 0 or negative (return false).
+    if(amount <= 0)
+    {
+        return false;
+    }
     // 2. Look up the product with findById(id). If nullptr, return false.
+    Product* prod = findById(id);
+    if(prod == nullptr)
+    {
+        return false;
+    }
     // 3. Add 'amount' to the product's stock (use your Product::operator+= or setter).
-    // 4. Return true.
-    (void)id; (void)amount;
-    return false;
+    int currentStock = prod->getStock() + amount;
+    prod->setStock(currentStock);
+    return true;
 }
 
 bool Inventory::removeStock(int id, int amount)
 {
     // PSEUDOCODE:
     // 1. Reject if amount is 0 or negative (return false).
+    if(amount <= 0)
+    {
+        return false;
+    }
     // 2. Look up the product with findById(id). If nullptr, return false.
+    Product* prod = findById(id);
+    if(prod == nullptr)
+    {
+        return false;
+    }
     // 3. Reject if amount is greater than the product's current stock (never go negative).
+    if (amount > prod->getStock())
+    {
+        return false;
+    }
+
     // 4. Subtract 'amount' from the product's stock and return true.
     //
     // WHY return bool instead of cout: Inventory doesn't know whether it's running in
     //   the console or behind the website. The caller decides how to display errors.
-    (void)id; (void)amount;
-    return false;
+    int currentStock = prod->getStock() - amount;
+    prod->setStock(currentStock);
+    return true;
 }
 
 // ---------------------------------------------------------------------------

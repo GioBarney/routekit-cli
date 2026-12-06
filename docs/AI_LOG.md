@@ -4,7 +4,7 @@ Requirement: 10+ entries, at least 3 where the AI was wrong and I caught and fix
 
 Add an entry the same day it happens. Mark wrong-AI entries with **AI WRONG** in the title.
 
-Progress: 11 / 10 entries, 2 / 3 AI-wrong entries (entries 5 and 10 were confusing AI explanations, not counted as wrong; entry 11 was caught by cross-checking two AIs, not by me alone)
+Progress: 12 / 10 entries, 3 / 3 AI-wrong entries (entries 5 and 10 were confusing AI explanations, not counted as wrong; entry 11 was caught by cross-checking two AIs, not by me alone)
 
 ---
 
@@ -148,4 +148,15 @@ Progress: 11 / 10 entries, 2 / 3 AI-wrong entries (entries 5 and 10 were confusi
 - **Was it right?** Partly. The advice (swap the 4 members one by one) was right, but the reason was wrong. Since C++11, std::swap MOVES, so it would call my move constructor and move assignment (Rule of Five #4 and #5), which were still empty, so the swap would silently do nothing.
 - **If wrong, how I caught it:** I had two AIs review the same code. Claude pointed out the mistake in Gemini's reason. I did not catch it alone, so I am noting that honestly.
 - **What I did with it:** Wrote 4 separate std::swap lines (items, count, capacity, nextId) with temp's members.
+- **What I learned:**
+
+### Entry 12 - 2026-12-06 - AI WRONG: resize() pseudocode assumed capacity >= 1 after a move
+
+- **Tool:** Claude and Gemini (scaffold pseudocode)
+- **What I was working on:** Inventory move constructor (Inventory&& other) and Inventory::resize().
+- **What I asked:** Why the move constructor sets other.count and other.capacity to 0, and what happens if I do not.
+- **What the AI gave me:** The earlier resize() pseudocode claimed the constructor guarantees capacity is always at least 1, so it just doubled capacity * 2 without checking for 0.
+- **Was it right?** No. After a move, the moved-from Inventory has capacity = 0. Adding a product to it later triggers resize() with 0 * 2 = 0, allocating a 0-size array and writing out of bounds.
+- **If wrong, how I caught it:** Questioning why capacity gets set to 0 in the move constructor exposed the contradiction with the resize() pseudocode.
+- **What I did with it:** Added a check in Inventory::resize() for capacity <= 0 so newCapacity is never 0 after a move.
 - **What I learned:**
