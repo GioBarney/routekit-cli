@@ -4,7 +4,7 @@ Requirement: 10+ entries, at least 3 where the AI was wrong and I caught and fix
 
 Add an entry the same day it happens. Mark wrong-AI entries with **AI WRONG** in the title.
 
-Progress: 8 / 10 entries, 1 / 3 AI-wrong entries (entry 5 was a confusing AI explanation, not counted as wrong)
+Progress: 11 / 10 entries, 2 / 3 AI-wrong entries (entries 5 and 10 were confusing AI explanations, not counted as wrong; entry 11 was caught by cross-checking two AIs, not by me alone)
 
 ---
 
@@ -112,3 +112,40 @@ Progress: 8 / 10 entries, 1 / 3 AI-wrong entries (entry 5 was a confusing AI exp
 - **If wrong, how I caught it:** n/a
 - **What I did with it:** Wrote the check into getChoice myself. I used else if so a letter does not print both error messages, and set choice = 0 after a failed read so the loop repeats. The AI pointed out that 0 would break if a menu ever used the range 0-5.
 - **What I learned:** how to use cin.fail and when to use it.
+
+### Entry 9 - 2026-12-05 - Picking the web stack (C++ server + webpage)
+
+- **Tool:** Gemini and Claude
+- **What I was working on:** My teacher said to go all out and use AI to learn things beyond class, so I wanted people to be able to use RouteKit from a browser and my phone.
+- **What I asked:** How to turn RouteKit into something accessible on the web without throwing away my C++.
+- **What the AI gave me:** Gemini suggested two single-header libraries, cpp-httplib (a web server inside my C++ program) and nlohmann/json (JSON save files and API data), plus a plain HTML/JS page. Claude test-compiled them on my PC with my g++ and found the build fails with "CreateFile2 has not been declared" unless you add -D_WIN32_WINNT=0x0A00.
+- **Was it right?** Partly. The plan worked, but the first build command was missing a required flag.
+- **If wrong, how I caught it:** The AI caught it by compiling a test program, not me, so this entry is not counted as an AI-wrong one.
+- **What I did with it:** Kept the stack. The flag is in build.sh. The C++ core gets finished first; the website is added after.
+- **What I learned:**
+
+### Entry 10 - 2026-12-05 - Inventory::resize() took 4 tries (confusing pseudocode)
+
+- **Tool:** Claude and Gemini (code review), my code
+- **What I was working on:** Inventory::resize(), which doubles the dynamic array when it is full.
+- **What I asked:** For pseudocode only (no code) and a review of each version I wrote.
+- **What the AI gave me:** Pseudocode whose step 1 said "calculate the new capacity by doubling the current capacity" and step 5 said "update capacity". Reviews of each try:
+  - Try 1: loops started at i = 1 (skipped product 0), and after delete[] items I set items = nullptr and then wrote into it (crash).
+  - Try 2: worked, but I doubled the real capacity before new ran.
+  - Try 3: I put the doubled size in a double variable and still allocated with the OLD capacity, so the class would think the array was twice as big as it really was.
+  - Try 4: int newCapacity, new Product[newCapacity], copy, delete[] the old array, then update capacity and items. Correct.
+- **Was it right?** The steps were right, but step 1 was unclear. "Calculate" did not say to keep the new number in a local variable, so I changed the real capacity member too early.
+- **If wrong, how I caught it:** I pointed out that the pseudocode told me to do capacity first. The AI explained that it meant calculating the number into a local variable, not overwriting the member.
+- **What I did with it:** Wrote all 4 versions myself; the final one is in src/Inventory.cpp.
+- **What I learned:**
+
+### Entry 11 - 2026-12-05 - AI WRONG: wrong reason why std::swap(*this, temp) fails
+
+- **Tool:** Gemini (caught by cross-checking with Claude)
+- **What I was working on:** Inventory copy assignment (operator=) using copy-and-swap.
+- **What I asked:** Whether I could write std::swap(this, temp) instead of swapping each member.
+- **What the AI gave me:** Gemini said swapping the whole objects (*this and temp) would call the copy assignment operator I was in the middle of writing.
+- **Was it right?** Partly. The advice (swap the 4 members one by one) was right, but the reason was wrong. Since C++11, std::swap MOVES, so it would call my move constructor and move assignment (Rule of Five #4 and #5), which were still empty, so the swap would silently do nothing.
+- **If wrong, how I caught it:** I had two AIs review the same code. Claude pointed out the mistake in Gemini's reason. I did not catch it alone, so I am noting that honestly.
+- **What I did with it:** Wrote 4 separate std::swap lines (items, count, capacity, nextId) with temp's members.
+- **What I learned:**
