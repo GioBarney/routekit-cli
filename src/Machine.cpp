@@ -12,6 +12,10 @@ int Slot::deficit() const
     // PSEUDOCODE:
     // - If currentQty is less than capacity, return how many units are missing
     //   (capacity minus currentQty).
+    if (currentQty < capacity)
+    {
+        return capacity - currentQty;
+    }
     // - Otherwise return 0.
     // WHY guard against currentQty > capacity: a plain subtraction could return a
     //   negative number and quietly mess up the pull-sheet totals.
@@ -30,9 +34,15 @@ int Machine::indexOfSlot(const std::string& code) const
 {
     // PSEUDOCODE:
     // - Loop from 0 to slotCount - 1.
-    // - If a slot's slotCode matches 'code', return its index.
+    for (int i = 0; i < slotCount; i++)
+    {
+        // - If slots[i].slotCode matches 'code', return i.
+        if (slots[i].slotCode == code)
+        {
+            return i;
+        }
+    }
     // - If not found after the loop, return -1.
-    (void)code;
     return -1;
 }
 
@@ -45,32 +55,50 @@ bool Machine::addSlot(const std::string& code, int productId, int capacity, int 
     //    - productId <= 0 or capacity <= 0
     //    - currentQty < 0 or currentQty > capacity
     //    - A slot with this 'code' already exists (use indexOfSlot)
+    if (slotCount >= MAX_SLOTS || code.empty() || productId <= 0 || capacity <= 0 ||
+        currentQty < 0 || currentQty > capacity || indexOfSlot(code) != -1)
+    {
+        return false;
+    }
     // 2. Store a new Slot with those 4 values at slots[slotCount].
+    slots[slotCount] = Slot{code, productId, capacity, currentQty};
     // 3. Increment slotCount and return true.
-    //
+    slotCount++;
     // WHY validate here instead of only in main: the website and file loader also
     //   call addSlot, so validating in ONE place protects every path into the data.
-    (void)code; (void)productId; (void)capacity; (void)currentQty;
-    return false;
+    return true;
 }
 
 bool Machine::updateSlotQty(const std::string& code, int newQty)
 {
-    // PSEUDOCODE:
+
     // 1. Find the slot's index using indexOfSlot(code). If not found, return false.
+    int slotIndex = indexOfSlot(code);
+    if(slotIndex == -1)
+    {
+        return false;
+    }
     // 2. Reject if newQty is negative or greater than that slot's capacity.
+    if(newQty < 0 || newQty > slots[slotIndex].capacity)
+    {
+        return false;
+    }
     // 3. Update that slot's currentQty to newQty and return true.
-    (void)code; (void)newQty;
-    return false;
+    slots[slotIndex].currentQty = newQty;
+    return true;
 }
 
 int Machine::totalDeficit() const
 {
-    // PSEUDOCODE:
     // - Start a running total at 0.
     // - Loop over all active slots (0 to slotCount - 1) and add each slot's deficit().
     // - Return the total.
-    return 0;
+    int total = 0;
+    for(int i = 0; i < slotCount; i++)
+    {
+        total += slots[i].deficit();
+    }
+    return total;
 }
 
 int Machine::getId() const                     { return id; }
@@ -89,14 +117,14 @@ SnackMachine::SnackMachine(int machineId, const std::string& loc)
 std::string SnackMachine::typeName() const
 {
     // PSEUDOCODE: Return the string "Snack".
-    return "";
+    return "Snack";
 }
 
 double SnackMachine::restockPriority() const
 {
     // PSEUDOCODE: Return this machine's totalDeficit() as a double.
     // (totalDeficit() is inherited from Machine, so you can call it directly!)
-    return 0.0;
+    return (double)totalDeficit();
 }
 
 // ---------------------------------------------------------------------------
@@ -108,11 +136,11 @@ DrinkMachine::DrinkMachine(int machineId, const std::string& loc)
 std::string DrinkMachine::typeName() const
 {
     // PSEUDOCODE: Return the string "Drink".
-    return "";
+    return "Drink";
 }
 
 double DrinkMachine::restockPriority() const
 {
     // PSEUDOCODE: Drinks sell faster, so return totalDeficit() * 1.5.
-    return 0.0;
+    return totalDeficit() * 1.5;
 }
