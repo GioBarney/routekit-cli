@@ -22,6 +22,7 @@ int snackAmount();
 void fillSnacks(Product* snacks, int size);
 int main()
 {
+    
     // 1. Add 4–5 real products directly (pass 0 for the last arg so addProduct assigns the ID, and save each returned ID):
     Inventory inventory(5);
     int productIds[5];
@@ -55,6 +56,75 @@ int main()
         const Product& p = inventory.getAt(i);
         p.print();
     }
+    //Change the drink slot capacities to 20 and add the machine and pull-sheet print loops. That's what proves your classes work.
+    for (const auto& m : machines)
+    {
+        std::cout << "Machine ID: " << m->getId() << ", Location: " << m->getLocation() << ", Type: " << m->typeName()
+                  << ", Total Deficit: " << m->totalDeficit() << ", Restock Priority: " << m->restockPriority() << std::endl;
+    }
+    auto pull = generatePullSheet(inventory, machines);
+
+    for (const auto& item : pull)
+    {
+        std::cout << "Product: " << item.productName << ", Total Needed: " << item.totalNeeded << ", Packable: " << item.packable
+                  << ", Cases: " << item.cases << ", Singles: " << item.singles << ", Shortage: " << item.shortage << std::endl;
+    }
+    /*
+    while (true)
+    {
+        menu();
+        int choice = getChoice(1, 4);
+        switch (choice)
+        {
+        case 1:
+                {
+                    cout << "Current Inventory: " << endl;
+                    inventory.printInventory();
+                    sleep();
+                    cout << "would you like to add a new product? (y/n): ";
+                    char addChoice;
+                    cin >> addChoice;
+                    cin.ignore(1000, '\n'); // Clear the input buffer
+                    cin.fail(); // Clear the fail state
+                    if (addChoice == 'y' || addChoice == 'Y')
+                    {
+                        int snackSize = snackAmount();
+                        Product* newSnacks = new Product[snackSize];
+                        fillSnacks(newSnacks, snackSize);
+                        for (int i = 0; i < snackSize; i++)
+                        {
+                            int newId = inventory.addProduct(newSnacks[i]);
+                            if (newId != -1)
+                            {
+                                cout << "Added product with ID: " << newId << endl;
+                            }
+                            else
+                            {
+                                cout << "Failed to add product: ID already exists." << endl;
+                            }
+                        }
+                        delete[] newSnacks; // Free the dynamically allocated array
+                    }
+                }
+                break;
+            case 2:
+                {
+                    // Implement functionality for choice 2
+                }
+                break;
+            case 3:
+                {
+                    // Implement functionality for choice 3
+                }
+                break;
+            case 4:
+                std::cout << "Exiting program." << std::endl;
+                return 0;
+            default:
+                std::cout << "Invalid choice. Please try again." << std::endl;
+        }
+    }
+        */
     return 0;
 }
 
