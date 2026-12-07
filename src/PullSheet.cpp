@@ -55,6 +55,27 @@ std::vector<PullItem> generatePullSheet(
     //           - Set its productId, add the deficit to totalNeeded, and push
     //             this machine's ID into its machineIds vector.
     //
+    std::map<int, PullItem> byProduct;
+    
+    for(const auto& m : machines)
+    {
+        for(int i = 0; i < m->getSlotCount(); i++)
+        {
+            const Slot& slot = m->getSlot(i);
+
+            if(slot.deficit() == 0)
+            {
+                continue;
+            }
+            PullItem& item = byProduct[slot.productId];
+            item.productId = slot.productId;
+            item.totalNeeded += slot.deficit();
+            item.machineIds.push_back(m->getId());
+        }
+
+        
+    }
+    
     // PSEUDOCODE - STEP 2: Compare each product's TOTAL need against warehouse stock ONCE.
     //   (Doing this once per product prevents double-counting shared warehouse stock!)
     //   - Loop through every entry in your map:
@@ -70,12 +91,48 @@ std::vector<PullItem> generatePullSheet(
     //             and leftover singles (packable % unitsPerCase).
     //       - Append the finished PullItem to 'result'.
     //
+    for (auto& entry : byProduct)
+        {
+            PullItem& item = entry.second;
+            const Product* prod = inventory.findById(item.productId);
+            if(prod == nullptr)
+            {
+                item.productName = "UNKNOWN PRODUCT #" + std::to_string(item.productId);
+                item.shortage = item.totalNeeded;
+            }
+            else
+            {
+                item.productName = prod->getName();
+                item.packable = std::min(item.totalNeeded, prod->getStock());
+                item.shortage = item.totalNeeded - item.packable;
+                int upc = prod->getUnitsPerCase();
+                if(upc > 0)
+                {
+                    item.cases = item.packable / upc;
+                    item.singles = item.packable % upc;
+                }
+                else
+                {
+                    item.singles = item.packable;
+                }
+                
+            }
+            result.push_back(item);
+        }
     // PSEUDOCODE - STEP 3: Sort 'result' so urgent shortages appear at the top.
     //   - Use std::sort with a lambda comparator:
     //       - Higher shortage comes first.
     //       - If two items have the same shortage, sort alphabetically by productName.
+    std::sort(result.begin(), result.end(),
+        [](const PullItem& a, const PullItem& b)
+        {
+            if(a.shortage != b.shortage)
+            {
+                return a.shortage > b.shortage;
+            }
+            return a.productName < b.productName;
+        });
 
-    (void)inventory; (void)machines; (void)routeMachineIds;
     return result;
 }
 
