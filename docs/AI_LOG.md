@@ -4,7 +4,7 @@ Requirement: 10+ entries, at least 3 where the AI was wrong and I caught and fix
 
 Add an entry the same day it happens. Mark wrong-AI entries with **AI WRONG** in the title.
 
-Progress: 12 / 10 entries, 3 / 3 AI-wrong entries (entries 5 and 10 were confusing AI explanations, not counted as wrong; entry 11 was caught by cross-checking two AIs, not by me alone)
+Progress: 14 / 10 entries, 3 / 3 AI-wrong entries (entries 5 and 10 were confusing AI explanations, not counted as wrong; entry 11 was caught by cross-checking two AIs, not by me alone)
 
 ---
 
@@ -159,4 +159,26 @@ Progress: 12 / 10 entries, 3 / 3 AI-wrong entries (entries 5 and 10 were confusi
 - **Was it right?** No. After a move, the moved-from Inventory has capacity = 0. Adding a product to it later triggers resize() with 0 * 2 = 0, allocating a 0-size array and writing out of bounds.
 - **If wrong, how I caught it:** Questioning why capacity gets set to 0 in the move constructor exposed the contradiction with the resize() pseudocode.
 - **What I did with it:** Added a check in Inventory::resize() for capacity <= 0 so newCapacity is never 0 after a move.
+- **What I learned:**
+
+### Entry 13 - 2026-12-06 - Machine.cpp Slot constructor error (aggregate initialization)
+
+- **Tool:** Gemini and Claude
+- **What I was working on:** Completing Machine::addSlot() and the SnackMachine / DrinkMachine subclasses in src/Machine.cpp.
+- **What I asked:** To check my Machine.cpp implementation and help fix the compile error.
+- **What the AI gave me:** Building with g++ -std=c++17 reported no matching function for call to Slot::Slot(code, productId, capacity, currentQty) because struct Slot has no custom 4-argument constructor. Gemini and Claude explained to use C++17 curly-brace aggregate initialization: Slot{code, productId, capacity, currentQty}.
+- **Was it right?** Yes. Switching parentheses to curly braces fixed the compile error cleanly.
+- **If wrong, how I caught it:** n/a
+- **What I did with it:** Updated line 64 in src/Machine.cpp to Slot{...}, compiled cleanly, and committed/pushed Machine.cpp.
+- **What I learned:**
+
+### Entry 14 - 2026-12-06 - PullSheet.cpp std::map aggregation and loop nesting
+
+- **Tool:** Gemini and Claude
+- **What I was working on:** Implementing generatePullSheet() in src/PullSheet.cpp (aggregating deficits across machines, checking warehouse stock once, and sorting shortages).
+- **What I asked:** How std::map<int, PullItem> works, how the key maps to productId, and to review my Step 1 + Step 2 implementation.
+- **What the AI gave me:** Generic examples and a two-column key/value table explaining std::map<Key, Value>, then a code review pointing out 3 bugs in my first combined draft: Step 2 was nested inside Step 1's machine loop, result.push_back(item) was inside the else branch (skipping unknown products), and cases/singles were recalculated unguarded after the upc > 0 check.
+- **Was it right?** Yes. Moving Step 2 into its own loop over byProduct (with auto& entry), moving result.push_back(item) after the if/else, and removing the duplicate lines made PullSheet.cpp compile cleanly alongside my Step 3 std::sort lambda.
+- **If wrong, how I caught it:** n/a
+- **What I did with it:** Fixed all 3 bugs in src/PullSheet.cpp, verified a clean build, and committed/pushed.
 - **What I learned:**

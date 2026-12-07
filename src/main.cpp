@@ -4,6 +4,9 @@
 
 #include <iostream>
 #include "Product.h"
+#include "Inventory.h"
+#include "Machine.h"
+#include "PullSheet.h"
 
 
 void menu();
@@ -19,74 +22,39 @@ int snackAmount();
 void fillSnacks(Product* snacks, int size);
 int main()
 {
-    int snackSize;
-    int choice;
-    cout << "Welcome to RouteKit CLI!\n" << endl;
+    // 1. Add 4–5 real products directly (pass 0 for the last arg so addProduct assigns the ID, and save each returned ID):
+    Inventory inventory(5);
+    int productIds[5];
+    productIds[0] = inventory.addProduct(Product("Flaming Hot Mix 35pk", "Snacks", 10, 35, 5, 2.0, 3.0, 0));
+    productIds[1] = inventory.addProduct(Product("Coke Can 35pk", "Beverages", 20, 35, 10, 1.5, 2.5, 0));
+    productIds[2] = inventory.addProduct(Product("Fiesta Favorites Mix 35pk", "Snacks", 15, 35, 8, 1.0, 1.5, 0));
+    productIds[3] = inventory.addProduct(Product("Chips Ahoy 24pk", "Snacks", 12, 24, 6, 2.5, 3.5, 0));
+    productIds[4] = inventory.addProduct(Product("Ozarka Water 40pk", "Beverages", 25, 40, 15, 1.0, 2.0, 0));
+    // 2. Add a SnackMachine and a DrinkMachine using std::make_unique + std::move:
+    std::vector<std::unique_ptr<Machine>> machines;
+    auto dhrSnack = std::make_unique<SnackMachine>(1, "Break Room");
+    dhrSnack->addSlot("A1", productIds[0], 12, 4);   // needs 8
+    dhrSnack->addSlot("A2", productIds[2], 12, 6);   
+    dhrSnack->addSlot("A3", productIds[3], 12, 2);   
+    dhrSnack->addSlot("A4", productIds[1], 12, 12);  
+    // add 1-2 more slots
+    machines.push_back(std::move(dhrSnack));
 
-    snackSize = snackAmount();
+    auto dhrDrink = std::make_unique<DrinkMachine>(2, "Break Room");
+    dhrDrink->addSlot("100", productIds[1], 6, 10);   // needs 10
+    dhrDrink->addSlot("101", productIds[4], 6, 5);    // needs 15
+    dhrDrink->addSlot("102", productIds[0], 6, 20);   // full
+    dhrDrink->addSlot("103", productIds[2], 6, 0);    // needs 20
+    machines.push_back(std::move(dhrDrink));
 
-    Product* snackProduct = new Product[snackSize];
-    fillSnacks(snackProduct, snackSize);
-    for ( int i = 0 ; i < snackSize; i++)
+    //3. Print all 3 sections: Inventory: loop i from 0 to inventory.getCount() - 1 and call inventory.getAt(i).print();
+    //Machines (polymorphism): for (const auto& m : machines) and cout m->getLocation(), m->typeName(), m->totalDeficit(), m->restockPriority().
+    //Pull-Sheet: auto pull = generatePullSheet(inventory, machines);, then for (const auto& item : pull) and cout item.productName, item.totalNeeded, item.packable, item.cases, item.singles, item.shortage.
+    for (int i = 0; i < inventory.getCount(); i++)
     {
-        snackProduct[i].print();
+        const Product& p = inventory.getAt(i);
+        p.print();
     }
-
-    cout << "DELETING SNACK PRODUCT ARRAY";
-    delete[] snackProduct;
-    snackProduct = nullptr;
-
-    /*
-    Product Hershy("Hershy Milk Chocolate", "Candy", 156, 48, 12, 47.99, 2.25);
-    cout << "UPC: "<< Hershy.getUnitsPerCase() << endl;
-    cout << "ReOrder LEVEL: "<< Hershy.getReorderLevel() << endl;
-    Hershy.setUnitsPerCase(-24);
-    Hershy.setReorderLevel(-1);
-    cout << "UPC: "<< Hershy.getUnitsPerCase() << endl;
-    cout << "ReOrder LEVEL: "<< Hershy.getReorderLevel() << endl;
-    cout << "Cases: " << Hershy.getCases() << endl;
-    cout << "Singles: " << Hershy.getSingles() << endl;
-    
-    Hershy.setName("Hershy Milk Chocolate");
-    Hershy.setCategory("Snack");
-    Hershy.setStock(0);
-    Hershy.setUnitsPerCase(0);
-    Hershy.setReorderLevel(0);
-    Hershy.setCost(0);
-    Hershy.setPrice(0);
-    Hershy.print();
-    */
-    /*
-    do
-    {
-
-        menu();
-        choice = getChoice(1, 4);
-        switch(choice)
-        {
-            case 1:
-                cout << "Inventory Coming Soon..." << endl;
-                sleep();
-                break;
-            case 2:
-                cout << "Service-Log Coming Soon..." << endl;
-                sleep();
-                break;
-            case 3:
-                cout << "Pull-Sheet Coming Soon..." << endl;
-                sleep();
-                break;
-            case 4:
-                cout << "Application Exit Commenced" << endl;
-                
-                break;
-        }
-
-    }while(choice != 4);
-
-    cout << " G oO O D By e : )" << endl; 
-    */
-
     return 0;
 }
 
