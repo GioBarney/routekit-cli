@@ -109,11 +109,15 @@ public:
     // or amount > current stock -> stock can never go negative.
     bool removeStock(int id, int amount);
 
+    //remove product from inventory
+    bool removeProduct(int id);
+
     // Getters so other code can loop over products without touching the array:
     //   for (int i = 0; i < inv.getCount(); i++) { const Product& p = inv.getAt(i); }
     int getCount() const;
     int getCapacity() const;
     const Product& getAt(int index) const;   // index must be 0..count-1
+    void printInventory() const;              // prints all products in a table
     
 };
 

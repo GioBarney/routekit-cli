@@ -39,7 +39,8 @@ struct PullItem
 std::vector<PullItem> generatePullSheet(
     const Inventory& inventory,
     const std::vector<std::unique_ptr<Machine>>& machines,
-    const std::vector<int>& routeMachineIds = {}
+    const int* routeIds, int routeCount
+
 );
 
 // Write the pull-sheet as a neat printable table (e.g. data/pull_sheet.txt).

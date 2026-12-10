@@ -17,6 +17,7 @@ Product::Product()
     cost = 0;
     price = 0;
 }
+// Parameterized constructor with input validation
 Product::Product(std::string n, std::string cat, int s, int upc, int rl, double c, double p, int i)
 {
     name = n;

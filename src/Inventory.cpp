@@ -5,7 +5,7 @@
 
 #include "Inventory.h"
 #include <utility>    // std::move, std::swap
-
+#include <iostream>
 // ---------------------------------------------------------------------------
 // Helper: find the array index of a product ID (or -1)
 // ---------------------------------------------------------------------------
@@ -145,7 +145,7 @@ Inventory::Inventory(Inventory&& other) noexcept
 // ---------------------------------------------------------------------------
 Inventory& Inventory::operator=(Inventory&& other) noexcept
 {
-    // PSEUDOCODE:
+
     // 1. Self-assignment guard: if 'this' is the same address as 'other', return *this.
     if (this == &other)
     {
@@ -307,4 +307,45 @@ const Product& Inventory::getAt(int index) const
     // No bounds check on purpose: only loops written as 0..getCount()-1 call this.
     // (Optional upgrade: if index is out of range, throw std::out_of_range.)
     return items[index];
+}
+
+// ---------------------------------------------------------------------------
+// Print inventory table
+// ---------------------------------------------------------------------------
+void Inventory::printInventory() const
+{
+    std::cout << "ID\tName\tCategory\tStock\tUnits/Case\tReorder Level\tCost\tPrice" << std::endl;
+    for (int i = 0; i < count; ++i)
+    {
+        const Product& p = items[i];
+        std::cout << p.getId() << "\t"
+                  << p.getName() << "\t"
+                  << p.getCategory() << "\t"
+                  << p.getStock() << "\t"
+                  << p.getUnitsPerCase() << "\t"
+                  << p.getReorderLevel() << "\t"
+                  << p.getCost() << "\t"
+                  << p.getPrice() << std::endl;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Remove product from inventory
+// ---------------------------------------------------------------------------
+bool Inventory::removeProduct(int id)
+{
+    // 1. Look up the product with findById(id). If nullptr, return false.
+    Product* prod = findById(id);
+    if (prod == nullptr)
+    {
+        return false;
+    }
+    // 2. Shift all products after the found product one position to the left.
+    int index = indexOf(id);
+    for (int i = index; i < count - 1; ++i)
+    {
+        items[i] = std::move(items[i + 1]);
+    }
+    count--;
+    return true;
 }
